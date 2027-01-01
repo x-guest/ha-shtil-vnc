@@ -1,8 +1,7 @@
 import json
-import os
 import requests
-from requests.auth import HTTPDigestAuth, HTTPBasicAuth
-from flask import Flask, request, Response
+from requests.auth import HTTPDigestAuth
+from flask import Flask, request, Response, redirect
 
 app = Flask(__name__)
 
@@ -16,25 +15,19 @@ SHTIL_PASS = opts.get("shtil_password") or "password"
 BASE_URL = f"http://{SHTIL_IP}:{SHTIL_PORT}"
 
 session = requests.Session()
-session.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+session.auth = HTTPDigestAuth(SHTIL_USER, SHTIL_PASS)
+session.headers.update({
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+    "Referer": f"{BASE_URL}/home.stm",
+})
 
-def detect_auth():
-    try:
-        r = session.get(f"{BASE_URL}/index.html", timeout=5)
-        www = r.headers.get("WWW-Authenticate", "").lower()
-        if "digest" in www:
-            return HTTPDigestAuth(SHTIL_USER, SHTIL_PASS)
-    except Exception:
-        pass
-    return HTTPBasicAuth(SHTIL_USER, SHTIL_PASS)
+@app.route("/")
+def root():
+    ingress_prefix = request.headers.get("X-Ingress-Path", "").rstrip("/")
+    return redirect(f"{ingress_prefix}/home.stm", code=302)
 
-session.auth = detect_auth()
-
-@app.route("/", defaults={"path": "index.html"}, methods=["GET", "POST"])
 @app.route("/<path:path>", methods=["GET", "POST"])
 def proxy(path):
-    if not path:
-        path = "index.html"
     target = f"{BASE_URL}/{path}"
     ingress_prefix = request.headers.get("X-Ingress-Path", "").rstrip("/")
 
