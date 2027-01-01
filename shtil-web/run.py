@@ -53,5 +53,7 @@ def proxy(path):
         content = text.encode("utf-8")
         ctype = f"{ctype.split(';')[0]}; charset=utf-8"
 
+    return Response(content, status=resp.status_code, content_type=ctype)
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8099)
