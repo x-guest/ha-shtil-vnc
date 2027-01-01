@@ -58,20 +58,21 @@ def get_mqtt_config():
         return json.loads(resp.read().decode("utf-8"))["data"]
 
 def get_ha_host(fallback_ip):
-    try:
-        req = urllib.request.Request(
-            "http://supervisor/network/info",
-            headers={"Authorization": f"Bearer {SUPERVISOR_TOKEN}"},
-        )
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            for iface in data.get("data", {}).get("interfaces", []):
-                if iface.get("primary"):
-                    addrs = iface.get("ipv4", {}).get("address", [])
-                    if addrs:
-                        return addrs[0].split("/")[0]
-    except Exception:
-        pass
+    for endpoint in ("http://supervisor/network/info", "http://supervisor/host/info"):
+        try:
+            req = urllib.request.Request(
+                endpoint,
+                headers={"Authorization": f"Bearer {SUPERVISOR_TOKEN}"},
+            )
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                data = json.loads(resp.read().decode("utf-8")).get("data", {})
+                for iface in data.get("interfaces", []):
+                    for addr in iface.get("ipv4", {}).get("address", []):
+                        ip = addr.split("/")[0]
+                        if ip and not ip.startswith("127.") and not ip.startswith("172.30."):
+                            return ip
+        except Exception:
+            pass
     return fallback_ip
 
 def snmp_get(host, port, community, oid):
@@ -223,9 +224,10 @@ def read_board_log(host, port, community, count=5):
     return entries
 
 def check_usb_ready(usb_dev):
-    dev_exists = os.path.exists(usb_dev) or os.path.exists("/dev/ttyS10")
-    proc = subprocess.run(["pgrep", "-f", "shtyldevicemanager"], capture_output=True)
-    return dev_exists and (proc.returncode == 0)
+    dev_exists = os.path.exists(usb_dev) or os.path.exists("/dev/ttyS10") or os.path.exists("/dev/ttyACM0")
+    proc = subprocess.run(["ps", "aux"], capture_output=True, text=True)
+    java_running = "shtyldevicemanager" in proc.stdout
+    return dev_exists and java_running
 
 def on_message(client, userdata, msg):
     if msg.topic == f"{BASE_TOPIC}/cmd/reset_usb" and msg.payload.decode() == "PRESS":
