@@ -1,6 +1,6 @@
 name: "Shtil VNC Manager"
 description: "Мониторинг и управление стабилизатором Штиль ИнСтаб (SNMP -> MQTT + noVNC)"
-version: "1.2.0"
+version: "1.2.1"
 slug: "shtil_vnc"
 image: "ghcr.io/x-guest/shtil-vnc"
 init: false
