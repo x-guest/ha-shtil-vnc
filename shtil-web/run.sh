@@ -13,10 +13,17 @@ server {
     location / {
         proxy_pass http://${SHTIL_IP}:${SHTIL_PORT};
         proxy_http_version 1.1;
-        proxy_set_header Host ${SHTIL_IP};
-        proxy_set_header Referer http://${SHTIL_IP}/;
-        proxy_set_header Accept-Encoding "";
 
+        proxy_pass_request_headers off;
+        proxy_set_header Host ${SHTIL_IP};
+        proxy_set_header User-Agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
+        proxy_set_header Accept "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
+        proxy_set_header Authorization \$http_authorization;
+        proxy_set_header Content-Type \$http_content_type;
+        proxy_set_header Content-Length \$http_content_length;
+        proxy_set_header Connection "close";
+
+        proxy_pass_header WWW-Authenticate;
         proxy_redirect http://${SHTIL_IP}:${SHTIL_PORT}/ \$http_x_ingress_path/;
         proxy_redirect http://${SHTIL_IP}/ \$http_x_ingress_path/;
         proxy_redirect / \$http_x_ingress_path/;
