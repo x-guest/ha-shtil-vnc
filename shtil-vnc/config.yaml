@@ -16,6 +16,10 @@ privileged:
   - SYS_ADMIN
 services:
   - mqtt:need
+ingress: true
+ingress_port: 80
+panel_icon: "mdi:sine-wave"
+panel_title: "Shtyl VNC Manager"
 webui: "http://[HOST]:[PORT:80]"
 ports:
   80/tcp: 8586
