@@ -26,12 +26,14 @@ options:
   snmp_community: "public"
   scan_interval: 10
   usb_device: "/dev/ttyACM1"
+  discovery_prefix: "homeassistant"
 schema:
   shtil_ip: str
   snmp_port: port
   snmp_community: str
   scan_interval: int(2,3600)
   usb_device: str
+  discovery_prefix: str
 environment:
   TZ: "Europe/Minsk"
   LANG: "ru_RU.UTF-8"
