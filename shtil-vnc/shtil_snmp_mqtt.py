@@ -73,6 +73,15 @@ def get_ha_host(fallback_ip):
                             return ip
         except Exception:
             pass
+    try:
+        import socket
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect((fallback_ip, 80))
+            ip = s.getsockname()[0]
+            if ip and not ip.startswith("172.30."):
+                return ip
+    except Exception:
+        pass
     return fallback_ip
 
 def snmp_get(host, port, community, oid):
