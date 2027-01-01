@@ -58,28 +58,19 @@ def get_mqtt_config():
         return json.loads(resp.read().decode("utf-8"))["data"]
 
 def get_ha_host(fallback_ip):
-    for endpoint in ("http://supervisor/network/info", "http://supervisor/host/info"):
-        try:
-            req = urllib.request.Request(
-                endpoint,
-                headers={"Authorization": f"Bearer {SUPERVISOR_TOKEN}"},
-            )
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                data = json.loads(resp.read().decode("utf-8")).get("data", {})
-                for iface in data.get("interfaces", []):
-                    for addr in iface.get("ipv4", {}).get("address", []):
-                        ip = addr.split("/")[0]
-                        if ip and not ip.startswith("127.") and not ip.startswith("172.30."):
-                            return ip
-        except Exception:
-            pass
     try:
-        import socket
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-            s.connect((fallback_ip, 80))
-            ip = s.getsockname()[0]
-            if ip and not ip.startswith("172.30."):
-                return ip
+        req = urllib.request.Request(
+            "http://supervisor/network/info",
+            headers={"Authorization": f"Bearer {SUPERVISOR_TOKEN}"},
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8")).get("data", {})
+            for iface in data.get("interfaces", []):
+                for addr in iface.get("ipv4", {}).get("address", []):
+                    raw = addr.get("address", "") if isinstance(addr, dict) else str(addr)
+                    ip = raw.split("/")[0]
+                    if ip.startswith(("192.168.", "10.", "172.16.")):
+                        return ip
     except Exception:
         pass
     return fallback_ip
@@ -241,7 +232,11 @@ def check_usb_ready(usb_dev):
 def on_message(client, userdata, msg):
     if msg.topic == f"{BASE_TOPIC}/cmd/reset_usb" and msg.payload.decode() == "PRESS":
         print("Получена команда сброса USB из Home Assistant...", flush=True)
-        subprocess.Popen(["/bin/bash", "-c", "DISPLAY=:1 /root/Desktop/Reset_Shtil"])
+        env = os.environ.copy()
+        env["DISPLAY"] = ":1"
+        env["HOME"] = "/root"
+        env["USER"] = "root"
+        subprocess.Popen(["/bin/bash", "/root/Desktop/Reset_Shtil"], cwd="/root/Desktop", env=env)
 
 def main():
     opts = load_options()
