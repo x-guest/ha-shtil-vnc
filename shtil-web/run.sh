@@ -1,8 +1,11 @@
 #!/bin/sh
-SHTIL_IP=$(jq -r '.shtil_ip // "192.168.2.101"' /data/options.json)
+SHTIL_IP=$(jq -r 'if .shtil_ip and .shtil_ip != "" then .shtil_ip else "192.168.2.101" end' /data/options.json)
 SHTIL_PORT=$(jq -r '.shtil_port // 80' /data/options.json)
-SHTIL_USER=$(jq -r '.shtil_user // "user"' /data/options.json)
-SHTIL_PASS=$(jq -r '.shtil_password // "password"' /data/options.json)
+SHTIL_USER=$(jq -r 'if .shtil_user and .shtil_user != "" then .shtil_user else "user" end' /data/options.json)
+SHTIL_PASS=$(jq -r 'if .shtil_password and .shtil_password != "" then .shtil_password else "password" end' /data/options.json)
+
+AUTH_B64=$(printf "%s:%s" "$SHTIL_USER" "$SHTIL_PASS" | base64 | tr -d '\n')
+AUTH_HEADER="Basic ${AUTH_B64}"
 
 if [ -n "$SHTIL_USER" ] && [ -n "$SHTIL_PASS" ]; then
     AUTH_B64=$(printf "%s:%s" "$SHTIL_USER" "$SHTIL_PASS" | base64 | tr -d '\n')
