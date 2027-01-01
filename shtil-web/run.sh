@@ -11,6 +11,7 @@ server {
     deny all;
 
     location / {
+        rewrite ^/$ /index.html break;
         proxy_pass http://${SHTIL_IP}:${SHTIL_PORT};
         proxy_http_version 1.1;
 
@@ -39,3 +40,4 @@ EOF
 
 echo "Запуск прокси Shtyl WEB Manager для ${SHTIL_IP}:${SHTIL_PORT}..."
 exec nginx -g "daemon off;"
+
