@@ -48,14 +48,10 @@ def proxy(path):
             pass
 
     ctype = resp.headers.get("Content-Type", "text/html")
-    if any(t in ctype for t in ("text/html", "text/css", "javascript", "text/plain")) or path.endswith((".stm", ".ajx", ".js", ".css")):
-        enc = "windows-1251" if path.endswith(".js") else "utf-8"
-        text = content.decode(enc, errors="replace")
-        if ingress_prefix:
-            for attr in ('href="/', 'src="/', 'action="/', "href='/", "src='/", "action='/"):
-                text = text.replace(attr, attr[:-1] + ingress_prefix + "/")
-        content = text.encode("utf-8")
-        ctype = f"{ctype.split(';')[0]}; charset=utf-8"
+    if ingress_prefix and any(t in ctype for t in ("text/html", "text/css", "javascript")):
+        prefix_b = ingress_prefix.encode("latin-1")
+        for attr in (b'href="/', b'src="/', b'action="/', b"href='/", b"src='/", b"action='/"):
+            content = content.replace(attr, attr[:-1] + prefix_b + b"/")
 
     return Response(content, status=resp.status_code, content_type=ctype)
 
