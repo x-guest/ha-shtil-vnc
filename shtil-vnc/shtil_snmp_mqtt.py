@@ -183,7 +183,7 @@ def main():
         print("Не удалось получить настройки MQTT от Supervisor!", flush=True)
         return
 
-    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+    client = mqtt.Client()
     if mqtt_cfg.get("username"):
         client.username_pw_set(mqtt_cfg["username"], mqtt_cfg.get("password", ""))
     client.on_message = on_message
