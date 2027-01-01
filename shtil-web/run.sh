@@ -11,16 +11,18 @@ server {
     deny all;
 
     location / {
-        proxy_pass http://${SHTIL_IP}:${SHTIL_PORT}/;
+        proxy_pass http://${SHTIL_IP}:${SHTIL_PORT};
         proxy_http_version 1.1;
         proxy_set_header Host ${SHTIL_IP};
+        proxy_set_header Referer http://${SHTIL_IP}/;
         proxy_set_header Accept-Encoding "";
+
         proxy_redirect http://${SHTIL_IP}:${SHTIL_PORT}/ \$http_x_ingress_path/;
         proxy_redirect http://${SHTIL_IP}/ \$http_x_ingress_path/;
         proxy_redirect / \$http_x_ingress_path/;
 
         sub_filter_once off;
-        sub_filter_types text/html text/css application/javascript;
+        sub_filter_types text/html text/css application/javascript text/javascript;
         sub_filter 'href="/' 'href="\$http_x_ingress_path/';
         sub_filter 'src="/' 'src="\$http_x_ingress_path/';
         sub_filter 'action="/' 'action="\$http_x_ingress_path/';
