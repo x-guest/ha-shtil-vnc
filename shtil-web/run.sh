@@ -1,6 +1,15 @@
 #!/bin/sh
 SHTIL_IP=$(jq -r '.shtil_ip // "192.168.2.101"' /data/options.json)
 SHTIL_PORT=$(jq -r '.shtil_port // 80' /data/options.json)
+SHTIL_USER=$(jq -r '.shtil_user // "user"' /data/options.json)
+SHTIL_PASS=$(jq -r '.shtil_password // "password"' /data/options.json)
+
+if [ -n "$SHTIL_USER" ] && [ -n "$SHTIL_PASS" ]; then
+    AUTH_B64=$(printf "%s:%s" "$SHTIL_USER" "$SHTIL_PASS" | base64 | tr -d '\n')
+    AUTH_HEADER="Basic ${AUTH_B64}"
+else
+    AUTH_HEADER="\$http_authorization"
+fi
 
 mkdir -p /run/nginx /etc/nginx/http.d
 
@@ -19,7 +28,7 @@ server {
         proxy_set_header Host ${SHTIL_IP};
         proxy_set_header User-Agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
         proxy_set_header Accept "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
-        proxy_set_header Authorization \$http_authorization;
+        proxy_set_header Authorization "${AUTH_HEADER}";
         proxy_set_header Content-Type \$http_content_type;
         proxy_set_header Content-Length \$http_content_length;
         proxy_set_header Connection "close";
@@ -40,4 +49,3 @@ EOF
 
 echo "Запуск прокси Shtyl WEB Manager для ${SHTIL_IP}:${SHTIL_PORT}..."
 exec nginx -g "daemon off;"
-
