@@ -43,7 +43,7 @@ def proxy(path):
     content = resp.content
 
     if any(t in ctype for t in ("text/html", "text/css", "javascript", "text/plain")) or path.endswith((".stm", ".ajx", ".js", ".css")):
-        text = resp.content.decode("windows-1251", errors="replace")
+        text = resp.content.decode("utf-8", errors="replace")
         if ingress_prefix:
             for attr in ('href="/', 'src="/', 'action="/', "href='/", "src='/", "action='/"):
                 text = text.replace(attr, attr[:-1] + ingress_prefix + "/")
