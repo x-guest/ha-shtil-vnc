@@ -6,6 +6,13 @@ for dev in /sys/bus/usb/devices/*; do
     echo 1 > "$dev/authorized" 2>/dev/null
   fi
 done
+
+sleep 2
+chmod 666 /dev/ttyACM* 2>/dev/null || true
+ln -sf /dev/ttyACM1 /dev/ttyS10 2>/dev/null || true
+chmod 666 /dev/ttyS10 2>/dev/null || true
 stty -F /dev/ttyACM1 hupcl 2>/dev/null || true
-pkill -9 -f java
-/usr/local/shtyldevicemanager/bin/shtyldevicemanager -J-Duser.language=ru -J-Duser.country=RU -J-Dgnu.io.rxtx.SerialPorts=/dev/ttyACM1 &
+
+pkill -9 -f java 2>/dev/null || true
+sleep 1
+/usr/local/shtyldevicemanager/bin/shtyldevicemanager -J-Duser.language=ru -J-Duser.country=RU -J-Dgnu.io.rxtx.SerialPorts=/dev/ttyACM1:/dev/ttyS10 &
