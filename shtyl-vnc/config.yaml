@@ -1,8 +1,8 @@
-name: "Shtil VNC Manager"
-description: "Мониторинг и управление стабилизатором Штиль ИнСтаб (SNMP -> MQTT + noVNC)"
-version: "1.2.1"
-slug: "shtil_vnc"
-image: "ghcr.io/x-guest/shtil-vnc"
+name: "Shtyl VNC & SNMP Bridge"
+description: "Мониторинг и управление стабилизаторами Штиль ИнСтаб (SNMP -> MQTT + noVNC)"
+version: "1.3.0"
+slug: "shtyl_vnc"
+image: "ghcr.io/x-guest/shtyl-vnc"
 init: false
 hassio_api: true
 arch:
@@ -19,21 +19,21 @@ services:
 ingress: true
 ingress_port: 80
 panel_icon: "mdi:sine-wave"
-panel_title: "Shtyl VNC Manager"
+panel_title: "Shtyl VNC"
 webui: "http://[HOST]:[PORT:80]"
 ports:
   80/tcp: 8586
 ports_description:
-  80/tcp: "Веб-интерфейс noVNC"
+  80/tcp: "Веб-интерфейс noVNC (прямой доступ)"
 options:
-  shtil_ip: "192.168.2.101"
+  shtyl_ip: "192.168.2.101"
   snmp_port: 161
   snmp_community: "public"
   scan_interval: 10
   usb_device: "/dev/ttyACM1"
   discovery_prefix: "homeassistant"
 schema:
-  shtil_ip: str
+  shtyl_ip: str
   snmp_port: port
   snmp_community: str
   scan_interval: int(2,3600)
