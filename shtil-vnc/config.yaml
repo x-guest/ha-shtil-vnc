@@ -1,6 +1,6 @@
 name: "Shtil VNC Manager"
 description: "Shtil Device Manager через noVNC"
-version: "1.0.0"
+version: "1.0.1"
 slug: "shtil_vnc"
 image: "ghcr.io/x-guest/shtil-vnc"
 init: false
@@ -9,6 +9,10 @@ arch:
 startup: services
 boot: auto
 full_access: true
+uart: true
+usb: true
+privileged:
+  - SYS_ADMIN
 ports:
   80/tcp: 8586
 ports_description:
