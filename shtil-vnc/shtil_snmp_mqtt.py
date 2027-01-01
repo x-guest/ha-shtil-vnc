@@ -160,6 +160,7 @@ def main():
     snmp_port = opts.get("snmp_port", 161)
     community = opts.get("snmp_community", "public")
     scan_interval = int(opts.get("scan_interval", 10))
+    prefix = opts.get("discovery_prefix", "homeassistant").strip("/")
     ha_ip = get_ha_host(shtil_ip)
 
     device_info = {
@@ -206,13 +207,13 @@ def main():
         if state_class:
             payload["state_class"] = state_class
         client.publish(
-            f"homeassistant/sensor/{NODE_ID}/{key}/config",
+            f"{prefix}/sensor/{NODE_ID}/{key}/config",
             json.dumps(payload, ensure_ascii=False),
             retain=True,
         )
 
     client.publish(
-        f"homeassistant/binary_sensor/{NODE_ID}/connectivity/config",
+        f"{prefix}/binary_sensor/{NODE_ID}/connectivity/config",
         json.dumps({
             "name": "Штиль: Доступность по сети",
             "unique_id": f"{NODE_ID}_connectivity",
@@ -224,7 +225,7 @@ def main():
     )
 
     client.publish(
-        f"homeassistant/button/{NODE_ID}/reset_usb/config",
+        f"{prefix}/button/{NODE_ID}/reset_usb/config",
         json.dumps({
             "name": "Штиль: Сброс USB (Reset Shtil)",
             "unique_id": f"{NODE_ID}_reset_usb",
@@ -241,7 +242,7 @@ def main():
         ("url_vnc", "VNC-менеджер Штиль", f"http://{ha_ip}:8586", "mdi:monitor-eye"),
     ]:
         client.publish(
-            f"homeassistant/sensor/{NODE_ID}/{link_key}/config",
+            f"{prefix}/sensor/{NODE_ID}/{link_key}/config",
             json.dumps({
                 "name": link_name,
                 "unique_id": f"{NODE_ID}_{link_key}",
@@ -255,7 +256,7 @@ def main():
         client.publish(f"{BASE_TOPIC}/sensor/{link_key}", link_url, retain=True)
 
     client.publish(f"{BASE_TOPIC}/status", "online", retain=True)
-    print(f"SNMP-мост запущен для {shtil_ip}:{snmp_port} (интервал {scan_interval}с)", flush=True)
+    print(f"SNMP-мост запущен для {shtil_ip}:{snmp_port} (интервал {scan_interval}с, префикс {prefix})", flush=True)
 
     last_static = 0
     while True:
@@ -280,7 +281,6 @@ def main():
 
         client.publish(f"{BASE_TOPIC}/binary_sensor/connectivity", "ON" if online else "OFF", retain=True)
         time.sleep(scan_interval)
-
 
 if __name__ == "__main__":
     main()
