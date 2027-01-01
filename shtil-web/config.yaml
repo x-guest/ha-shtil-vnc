@@ -1,6 +1,6 @@
 name: "Shtyl WEB Manager"
 description: "Веб-интерфейс платы управления стабилизатора Штиль ИнСтаб (Ingress)"
-version: "1.0.3"
+version: "1.0.5"
 slug: "shtil_web"
 init: false
 arch:
@@ -15,6 +15,10 @@ panel_title: "Shtyl WEB Manager"
 options:
   shtil_ip: "192.168.2.101"
   shtil_port: 80
+  shtil_user: "user"
+  shtil_password: "password"
 schema:
   shtil_ip: str
   shtil_port: port
+  shtil_user: str
+  shtil_password: password
