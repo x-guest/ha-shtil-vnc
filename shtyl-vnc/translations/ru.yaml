@@ -1,0 +1,19 @@
+configuration:
+  shtyl_ip:
+    name: IP-адрес стабилизатора
+    description: Локальный IP-адрес платы управления IC-SNMP/WEB (например, 192.168.2.101)
+  snmp_port:
+    name: Порт SNMP
+    description: Порт опроса по протоколу SNMP (по умолчанию 161)
+  snmp_community:
+    name: SNMP Community (строка чтения)
+    description: Пароль чтения SNMP-данных (по умолчанию public)
+  scan_interval:
+    name: Интервал опроса (сек.)
+    description: Как часто опрашивать стабилизатор и обновлять датчики в Home Assistant (от 2 до 3600)
+  usb_device:
+    name: USB-порт стабилизатора
+    description: Системный путь к USB-подключению для утилиты настройки (по умолчанию /dev/ttyACM1)
+  discovery_prefix:
+    name: Префикс MQTT Discovery
+    description: Корневой топик автообнаружения MQTT в Home Assistant (по умолчанию homeassistant)
