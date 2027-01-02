@@ -21,6 +21,6 @@
 ## Установка репозитория
 1. Нажмите кнопку **«Открыть в Home Assistant»** выше или добавьте репозиторий вручную в **Настройки → Приложения → Магазин приложений → Троеточие → Репозитории**:
    ```text
-   [https://github.com](https://github.com/x-guest/ha-addons)
+   https://github.com/x-guest/ha-addons
    ```
 2. Установите нужные приложения из раздела **X-GUEST Home Assistant Add-ons**.
