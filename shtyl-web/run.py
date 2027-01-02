@@ -10,17 +10,27 @@ with open("/data/options.json", "r", encoding="utf-8") as f:
     opts = json.load(f)
 
 SHTYL_IP = opts.get("shtyl_ip") or "192.168.2.101"
-SHTYL_PORT = opts.get("shtyl_port") or 80
+SHTYL_PORT = opts.get("shtyl_port") or opts.get("shtil_port") or 80
+AUTO_LOGIN = opts.get("auto_login", True)
 SHTYL_USER = opts.get("shtyl_user") or "user"
 SHTYL_PASS = opts.get("shtyl_password") or "password"
 BASE_URL = f"http://{SHTYL_IP}:{SHTYL_PORT}"
 
-session = requests.Session()
-session.auth = HTTPDigestAuth(SHTYL_USER, SHTYL_PASS)
-session.headers.update({
+BASE_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
     "Referer": f"{BASE_URL}/home.stm",
-})
+}
+
+def get_session():
+    s = requests.Session()
+    s.headers.update(BASE_HEADERS)
+    if AUTO_LOGIN:
+        s.auth = HTTPDigestAuth(SHTYL_USER, SHTYL_PASS)
+        return s
+    auth = request.authorization
+    if auth and auth.username and auth.password:
+        s.auth = HTTPDigestAuth(auth.username, auth.password)
+    return s
 
 @app.route("/")
 def root():
@@ -32,6 +42,15 @@ def proxy(path):
     ingress_prefix = request.headers.get("X-Ingress-Path", "").rstrip("/")
     target = f"{BASE_URL}/{path}"
 
+    if not AUTO_LOGIN and not request.authorization:
+        return Response(
+            "Требуется авторизация Штиль ИнСтаб",
+            status=401,
+            headers={"WWW-Authenticate": 'Basic realm="Shtyl InStab"'},
+        )
+
+    session = get_session()
+
     try:
         if request.method == "POST":
             resp = session.post(target, params=request.args, data=request.get_data(), timeout=10)
@@ -39,6 +58,13 @@ def proxy(path):
             resp = session.get(target, params=request.args, timeout=10)
     except Exception as e:
         return Response(f"Ошибка подключения к стабилизатору: {e}", status=502)
+
+    if not AUTO_LOGIN and resp.status_code == 401:
+        return Response(
+            "Неверный логин или пароль Штиль ИнСтаб",
+            status=401,
+            headers={"WWW-Authenticate": 'Basic realm="Shtyl InStab"'},
+        )
 
     content = resp.content
     if content[:2] == b"\x1f\x8b":
