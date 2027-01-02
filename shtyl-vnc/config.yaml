@@ -1,6 +1,6 @@
-name: "Shtyl VNC & SNMP Bridge"
+name: "Shtyl VNC Manager & SNMP Bridge"
 description: "Мониторинг и управление стабилизаторами Штиль ИнСтаб (SNMP -> MQTT + noVNC)"
-version: "1.3.2"
+version: "1.3.3"
 slug: "shtyl_vnc"
 image: "ghcr.io/x-guest/shtyl-vnc"
 init: false
@@ -19,7 +19,7 @@ services:
 ingress: true
 ingress_port: 80
 panel_icon: "mdi:sine-wave"
-panel_title: "Shtyl VNC"
+panel_title: "Shtyl VNC Manager"
 webui: "http://[HOST]:[PORT:80]"
 ports:
   80/tcp: 8586
