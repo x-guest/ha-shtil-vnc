@@ -1,0 +1,19 @@
+configuration:
+  shtyl_ip:
+    name: Stabilizer IP Address
+    description: Local IP address of the IC-SNMP/WEB monitoring card (e.g. 192.168.2.101)
+  snmp_port:
+    name: SNMP Port
+    description: SNMP polling port (default 161)
+  snmp_community:
+    name: SNMP Community
+    description: Read-only SNMP community string (default public)
+  scan_interval:
+    name: Scan Interval (sec)
+    description: How often to poll the stabilizer and update sensors in Home Assistant (2 to 3600)
+  usb_device:
+    name: Stabilizer USB Port
+    description: System path to the USB serial interface for Shtyl Device Manager (default /dev/ttyACM1)
+  discovery_prefix:
+    name: MQTT Discovery Prefix
+    description: Root MQTT auto-discovery topic in Home Assistant (default homeassistant)
