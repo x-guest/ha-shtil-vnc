@@ -9,20 +9,21 @@ app = Flask(__name__)
 with open("/data/options.json", "r", encoding="utf-8") as f:
     opts = json.load(f)
 
-shtyl_IP = opts.get("shtyl_ip") or "192.168.2.101"
-shtyl_PORT = opts.get("shtyl_port") or 80
-shtyl_USER = opts.get("shtyl_user") or "user"
-shtyl_PASS = opts.get("shtyl_password") or "password"
-BASE_URL = f"http://{shtyl_IP}:{shtyl_PORT}"
+SHTYL_IP = opts.get("shtyl_ip") or "192.168.2.101"
+SHTYL_PORT = opts.get("shtyl_port") or 80
+SHTYL_USER = opts.get("shtyl_user") or "user"
+SHTYL_PASS = opts.get("shtyl_password") or "password"
+BASE_URL = f"http://{SHTYL_IP}:{SHTYL_PORT}"
 
 session = requests.Session()
-session.auth = HTTPDigestAuth(shtyl_USER, shtyl_PASS)
+session.auth = HTTPDigestAuth(SHTYL_USER, SHTYL_PASS)
 session.headers.update({
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
     "Referer": f"{BASE_URL}/home.stm",
 })
 
 @app.route("/")
+@app.route("/landing.stm")
 def root():
     ingress_prefix = request.headers.get("X-Ingress-Path", "").rstrip("/")
     return redirect(f"{ingress_prefix}/home.stm", code=302)
@@ -48,10 +49,16 @@ def proxy(path):
             pass
 
     ctype = resp.headers.get("Content-Type", "text/html")
-    if ingress_prefix and any(t in ctype for t in ("text/html", "text/css", "javascript")):
-        prefix_b = ingress_prefix.encode("latin-1")
-        for attr in (b'href="/', b'src="/', b'action="/', b"href='/", b"src='/", b"action='/"):
-            content = content.replace(attr, attr[:-1] + prefix_b + b"/")
+    if any(t in ctype for t in ("text/html", "text/css", "javascript")) or path.endswith((".stm", ".ajx", ".js", ".css")):
+        try:
+            text = content.decode("utf-8")
+        except UnicodeDecodeError:
+            text = content.decode("windows-1251", errors="replace")
+        if ingress_prefix:
+            for attr in ('href="/', 'src="/', 'action="/', "href='/", "src='/", "action='/"):
+                text = text.replace(attr, attr[:-1] + ingress_prefix + "/")
+        content = text.encode("utf-8")
+        ctype = f"{ctype.split(';')[0]}; charset=utf-8"
 
     return Response(content, status=resp.status_code, content_type=ctype)
 
