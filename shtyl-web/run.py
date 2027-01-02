@@ -30,9 +30,6 @@ def root():
 @app.route("/<path:path>", methods=["GET", "POST"])
 def proxy(path):
     ingress_prefix = request.headers.get("X-Ingress-Path", "").rstrip("/")
-    if "landing.stm" in path:
-        return redirect(f"{ingress_prefix}/home.stm", code=302)
-
     target = f"{BASE_URL}/{path}"
 
     try:
@@ -51,10 +48,17 @@ def proxy(path):
             pass
 
     ctype = resp.headers.get("Content-Type", "text/html")
-    if ingress_prefix and any(t in ctype for t in ("text/html", "text/css", "javascript")):
-        prefix_b = ingress_prefix.encode("latin-1")
-        for attr in (b'href="/', b'src="/', b'action="/', b"href='/", b"src='/", b"action='/"):
-            content = content.replace(attr, attr[:-1] + prefix_b + b"/")
+    if any(t in ctype for t in ("text/html", "text/css", "javascript")) or path.endswith((".stm", ".ajx", ".js", ".css")):
+        try:
+            text = content.decode("utf-8")
+        except UnicodeDecodeError:
+            text = content.decode("windows-1251", errors="replace")
+            text = text.replace("windows-1251", "utf-8").replace("Windows-1251", "utf-8")
+        if ingress_prefix:
+            for attr in ('href="/', 'src="/', 'action="/', "href='/", "src='/", "action='/"):
+                text = text.replace(attr, attr[:-1] + ingress_prefix + "/")
+        content = text.encode("utf-8")
+        ctype = f"{ctype.split(';')[0]}; charset=utf-8"
 
     return Response(content, status=resp.status_code, content_type=ctype)
 
