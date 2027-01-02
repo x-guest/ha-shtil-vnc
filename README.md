@@ -2,7 +2,7 @@
 
 Авторский репозиторий приложений (add-ons) для Home Assistant.
 
-[![Открыть в Home Assistant](https://home-assistant.io)](https://home-assistant.io)
+[![Add Integration](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fx-guest%2Fha-addons)
 
 ## Доступные приложения
 
