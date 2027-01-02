@@ -1,0 +1,16 @@
+configuration:
+  shtyl_ip:
+    name: IP-адрес стабилизатора
+    description: Локальный IP-адрес платы управления IC-SNMP/WEB (например, 192.168.2.101)
+  shtyl_port:
+    name: HTTP-порт платы
+    description: Порт веб-интерфейса платы управления (по умолчанию 80)
+  auto_login:
+    name: Автоматический вход (сохранять пароль в HA)
+    description: Если выключено, браузер будет запрашивать логин и пароль во всплывающем окне
+  shtyl_user:
+    name: Имя пользователя
+    description: Логин для входа на плату (по умолчанию user)
+  shtyl_password:
+    name: Пароль
+    description: Пароль для входа на плату (по умолчанию password)
