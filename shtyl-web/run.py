@@ -9,29 +9,31 @@ app = Flask(__name__)
 with open("/data/options.json", "r", encoding="utf-8") as f:
     opts = json.load(f)
 
-SHTIL_IP = opts.get("shtyl_ip") or "192.168.2.101"
-SHTIL_PORT = opts.get("shtyl_port") or 80
-SHTIL_USER = opts.get("shtyl_user") or "user"
-SHTIL_PASS = opts.get("shtyl_password") or "password"
-BASE_URL = f"http://{SHTIL_IP}:{SHTIL_PORT}"
+SHTYL_IP = opts.get("shtyl_ip") or "192.168.2.101"
+SHTYL_PORT = opts.get("shtyl_port") or 80
+SHTYL_USER = opts.get("shtyl_user") or "user"
+SHTYL_PASS = opts.get("shtyl_password") or "password"
+BASE_URL = f"http://{SHTYL_IP}:{SHTYL_PORT}"
 
 session = requests.Session()
-session.auth = HTTPDigestAuth(SHTIL_USER, SHTIL_PASS)
+session.auth = HTTPDigestAuth(SHTYL_USER, SHTYL_PASS)
 session.headers.update({
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
     "Referer": f"{BASE_URL}/home.stm",
 })
 
 @app.route("/")
-@app.route("/landing.stm")
 def root():
     ingress_prefix = request.headers.get("X-Ingress-Path", "").rstrip("/")
     return redirect(f"{ingress_prefix}/home.stm", code=302)
 
 @app.route("/<path:path>", methods=["GET", "POST"])
 def proxy(path):
-    target = f"{BASE_URL}/{path}"
     ingress_prefix = request.headers.get("X-Ingress-Path", "").rstrip("/")
+    if "landing.stm" in path:
+        return redirect(f"{ingress_prefix}/home.stm", code=302)
+
+    target = f"{BASE_URL}/{path}"
 
     try:
         if request.method == "POST":
