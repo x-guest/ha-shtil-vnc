@@ -1,0 +1,16 @@
+configuration:
+  shtyl_ip:
+    name: Stabilizer IP Address
+    description: Local IP address of the IC-SNMP/WEB monitoring card (e.g. 192.168.2.101)
+  shtyl_port:
+    name: HTTP Port
+    description: Web interface HTTP port of the control board (default 80)
+  auto_login:
+    name: Auto Login (store credentials in HA)
+    description: If disabled, the browser will prompt for username and password in a pop-up dialog
+  shtyl_user:
+    name: Username
+    description: Login username for the web interface (default user)
+  shtyl_password:
+    name: Password
+    description: Login password for the web interface (default password)
