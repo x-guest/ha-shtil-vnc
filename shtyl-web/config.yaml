@@ -1,6 +1,6 @@
 name: "Shtyl WEB Manager"
 description: "Веб-интерфейс платы управления стабилизатора Штиль ИнСтаб (Ingress)"
-version: "1.3.2"
+version: "1.3.3"
 slug: "shtyl_web"
 init: false
 arch:
